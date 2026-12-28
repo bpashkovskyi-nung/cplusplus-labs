@@ -1,7 +1,7 @@
 from pathlib import Path
 import re
 
-files = list(Path('labs').glob('*.qmd'))
+files = sorted((Path(__file__).resolve().parents[1] / 'labs').glob('*.qmd'))
 blocks = []
 for path in files:
     text = path.read_text(encoding='utf-8')

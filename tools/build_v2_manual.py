@@ -13,7 +13,9 @@ from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
 from docx.enum.style import WD_STYLE_TYPE
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-root=Path('.'); out=os.environ.get('DOCX_OUT','cplusplus_practicum_manual_CSHARP_STYLE.docx')
+root = Path(__file__).resolve().parents[1]
+out = Path(os.environ.get('DOCX_OUT', root / 'output' / 'practicum.docx'))
+out.parent.mkdir(parents=True, exist_ok=True)
 labs=[('labs/01_first_program.qmd','Середовище та перша програма'),('labs/02_variables_calculations.qmd','Змінні та лінійні обчислення'),('labs/03_branching.qmd','Логіка та розгалуження'),('labs/04_loops.qmd','Цикли'),('labs/05_functions.qmd','Функції та декомпозиція'),('labs/06_arrays_1d.qmd','Одновимірні масиви'),('labs/07_arrays_2d.qmd','Двовимірні масиви'),('labs/08_strings.qmd','Символи та рядки'),('labs/09_references_pointers.qmd','Посилання, вказівники та базова динамічна пам’ять'),('labs/10_text_files.qmd','Текстові файли')]
 apps=[('appendices/a_environment.qmd','Додаток А. Встановлення та перевірка середовища розробки'),('appendices/b_number_systems.qmd','Додаток Б. Системи числення')]
 sources=[('technical_sources.qmd','Технічні джерела')]
@@ -592,10 +594,10 @@ add_front_heading('Оцінювання')
 for x in ['Високий рівень: програма відповідає умові, коректно компілюється, а студент може пояснити ключові рішення.','Достатній рівень: основну задачу виконано, але окремі пояснення, оформлення або частини рішення потребують уточнення.','Потребує доопрацювання: суттєва частина умови не виконана або подане рішення не дає змоги підтвердити самостійну роботу.','Підсумкову оцінку викладач визначає за робочою програмою дисципліни з урахуванням коду, звіту, пояснення та захисту.']: doc.add_paragraph('- '+x,style='Literal Dash')
 page()
 for n,(fn,title) in enumerate(labs,1):
- add_md(Path(fn).read_text(encoding='utf-8'),merge_primary=True,lab_number=n); page()
-for fn,title in apps: add_appendix(Path(fn).read_text(encoding='utf-8'),title); page()
+ add_md((root / fn).read_text(encoding='utf-8'),merge_primary=True,lab_number=n); page()
+for fn,title in apps: add_appendix((root / fn).read_text(encoding='utf-8'),title); page()
 add_example_appendix(); page()
-for fn,title in sources: add_appendix(Path(fn).read_text(encoding='utf-8'),title); page()
+for fn,title in sources: add_appendix((root / fn).read_text(encoding='utf-8'),title); page()
 footer=sec.footer.paragraphs[0]; footer.alignment=WD_ALIGN_PARAGRAPH.CENTER
 fr=OxmlElement('w:r'); frPr=OxmlElement('w:rPr'); frFont=OxmlElement('w:rFonts'); frFont.set(qn('w:ascii'),'Times New Roman'); frFont.set(qn('w:hAnsi'),'Times New Roman'); frPr.append(frFont); frSz=OxmlElement('w:sz'); frSz.set(qn('w:val'),'22'); frPr.append(frSz); fr.append(frPr)
 begin=OxmlElement('w:fldChar'); begin.set(qn('w:fldCharType'),'begin'); fr.append(begin)

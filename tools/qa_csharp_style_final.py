@@ -11,8 +11,9 @@ from lxml import etree
 from pypdf import PdfReader
 from PIL import Image, ImageChops
 
-DOCX = Path(os.environ.get("QA_DOCX", "cplusplus_practicum_manual_CSHARP_STYLE.docx"))
-RENDER = Path(os.environ.get("QA_RENDER", "render_csharp_style_latest"))
+ROOT = Path(__file__).resolve().parents[1]
+DOCX = Path(os.environ.get("QA_DOCX", ROOT / "output" / "practicum.docx"))
+RENDER = Path(os.environ.get("QA_RENDER", ROOT / "render_csharp_style_latest"))
 NS = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
 checks = {}
 
@@ -92,7 +93,7 @@ checks["Q24 G18 style contract"] = (
 )
 
 variant_rows = []
-for path in sorted(Path("labs").glob("*.qmd")):
+for path in sorted((ROOT / "labs").glob("*.qmd")):
     text = path.read_text(encoding="utf-8")
     rows = []
     for line in text.splitlines():
@@ -106,7 +107,7 @@ checks["Q6 variants"] = len(variant_rows) == 10 and all(
     [n for n, _ in rows] == list(range(1, 21)) and all(all(c.strip() for c in cells) for _, cells in rows)
     for _, rows in variant_rows
 )
-checks["Q7 source integrity"] = all(Path("labs", name).exists() for name, _ in variant_rows) and all(
+checks["Q7 source integrity"] = all((ROOT / "labs" / name).exists() for name, _ in variant_rows) and all(
     len(rows) == 20 and rows[0][0] == 1 and rows[-1][0] == 20 for _, rows in variant_rows
 )
 
@@ -119,7 +120,7 @@ checks["Q16 language"] = not any(x in visible_xml_text.lower() for x in ("мул
 
 def md_rows(path):
     rows = []
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
+    for line in (ROOT / path).read_text(encoding="utf-8").splitlines():
         if re.match(r"^\|\s*\d+\s*\|", line):
             rows.append([x.strip().strip("`") for x in re.split(r"(?<!\|)\|(?!\|)", line.strip("|"))])
     return rows
@@ -165,7 +166,7 @@ predicates = [
     lambda v: v % 2 != 0 and -99 <= v <= 99,
 ]
 published_lab10 = []
-for row in Path("labs/10_text_files.qmd").read_text(encoding="utf-8").splitlines():
+for row in (ROOT / "labs/10_text_files.qmd").read_text(encoding="utf-8").splitlines():
     m = re.match(r"^(\d+): count (\d+), sum (-?\d+), average (.+)$", row.strip())
     if m:
         published_lab10.append((int(m.group(1)), int(m.group(2)), int(m.group(3))))
@@ -175,7 +176,7 @@ for i, predicate in enumerate(predicates, 1):
     calculated_lab10.append((i, len(chosen), sum(chosen)))
 checks["Q12 numerical correctness"] = lab2_ok and calculated_lab5 == published_lab5 and calculated_lab10 == published_lab10 and (1 * 2**5 + 0 * 2**4 + 1 * 2**3 + 1 * 2**2 + 0 * 2 + 1 == 45) and int("11010", 2) == 26 and int("2F", 16) == 47 and int("D6", 16) == 214
 
-lab9_source = Path("labs/09_references_pointers.qmd").read_text(encoding="utf-8")
+lab9_source = (ROOT / "labs/09_references_pointers.qmd").read_text(encoding="utf-8")
 checks["Q14 Lab 9 determinism"] = all(x in lab9_source for x in ("nullptr", "new int", "delete number", "один динамічний об’єкт", "не використовуйте", "new[]"))
 
 variant_tables = []
@@ -230,7 +231,7 @@ checks["Q26 semantic styles and locale"] = (
 
 pdf_candidates = sorted(RENDER.glob("*.pdf"))
 if not pdf_candidates:
-    pdf_candidates = [Path("Лабораторний практикум Програмування 2006 RC.pdf")]
+    pdf_candidates = [ROOT / "output" / "practicum.pdf"]
 pdf = PdfReader(str(pdf_candidates[0]))
 pages = [p.extract_text() or "" for p in pdf.pages]
 page_map_keys = {
