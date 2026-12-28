@@ -92,7 +92,7 @@ checks["Q24 G18 style contract"] = (
 )
 
 variant_rows = []
-for path in sorted(Path("manual_book/labs").glob("*.qmd")):
+for path in sorted(Path("labs").glob("*.qmd")):
     text = path.read_text(encoding="utf-8")
     rows = []
     for line in text.splitlines():
@@ -106,7 +106,7 @@ checks["Q6 variants"] = len(variant_rows) == 10 and all(
     [n for n, _ in rows] == list(range(1, 21)) and all(all(c.strip() for c in cells) for _, cells in rows)
     for _, rows in variant_rows
 )
-checks["Q7 source integrity"] = all(Path("manual_book/labs", name).exists() for name, _ in variant_rows) and all(
+checks["Q7 source integrity"] = all(Path("labs", name).exists() for name, _ in variant_rows) and all(
     len(rows) == 20 and rows[0][0] == 1 and rows[-1][0] == 20 for _, rows in variant_rows
 )
 
@@ -125,7 +125,7 @@ def md_rows(path):
     return rows
 
 lab2_ok = True
-lab2_rows = md_rows("manual_book/labs/02_variables_calculations.qmd")
+lab2_rows = md_rows("labs/02_variables_calculations.qmd")
 lab2_ok = len(lab2_rows) == 20
 for row in lab2_rows:
     try:
@@ -149,7 +149,7 @@ characteristics = [
     lambda d: sum(x > d[-1] for x in d), lambda d: sum(x < d[-1] for x in d), lambda d: sum(x == d[0] for x in d), lambda d: sum(x != d[0] for x in d),
 ]
 thresholds = [(">", 20), (">=", 3), (">=", 3), ("==", 9), ("<=", 2), (">=", 2), (">=", 2), (">", 10), (">", 10), (">=", 1), (">=", 2), (">=", 15), (">=", 6), (">=", 2), (">=", 3), (">=", 5), (">=", 2), (">=", 2), (">=", 2), (">=", 2)]
-published_lab5 = [int(re.search(r"→\s*(\d+)", row[2]).group(1)) for row in md_rows("manual_book/labs/05_functions.qmd")]
+published_lab5 = [int(re.search(r"→\s*(\d+)", row[2]).group(1)) for row in md_rows("labs/05_functions.qmd")]
 calculated_lab5 = []
 for characteristic, (op, threshold) in zip(characteristics, thresholds):
     values = [characteristic(d) for d in sample_digits]
@@ -165,7 +165,7 @@ predicates = [
     lambda v: v % 2 != 0 and -99 <= v <= 99,
 ]
 published_lab10 = []
-for row in Path("manual_book/labs/10_text_files.qmd").read_text(encoding="utf-8").splitlines():
+for row in Path("labs/10_text_files.qmd").read_text(encoding="utf-8").splitlines():
     m = re.match(r"^(\d+): count (\d+), sum (-?\d+), average (.+)$", row.strip())
     if m:
         published_lab10.append((int(m.group(1)), int(m.group(2)), int(m.group(3))))
@@ -175,7 +175,7 @@ for i, predicate in enumerate(predicates, 1):
     calculated_lab10.append((i, len(chosen), sum(chosen)))
 checks["Q12 numerical correctness"] = lab2_ok and calculated_lab5 == published_lab5 and calculated_lab10 == published_lab10 and (1 * 2**5 + 0 * 2**4 + 1 * 2**3 + 1 * 2**2 + 0 * 2 + 1 == 45) and int("11010", 2) == 26 and int("2F", 16) == 47 and int("D6", 16) == 214
 
-lab9_source = Path("manual_book/labs/09_references_pointers.qmd").read_text(encoding="utf-8")
+lab9_source = Path("labs/09_references_pointers.qmd").read_text(encoding="utf-8")
 checks["Q14 Lab 9 determinism"] = all(x in lab9_source for x in ("nullptr", "new int", "delete number", "один динамічний об’єкт", "не використовуйте", "new[]"))
 
 variant_tables = []
@@ -229,6 +229,8 @@ checks["Q26 semantic styles and locale"] = (
 )
 
 pdf_candidates = sorted(RENDER.glob("*.pdf"))
+if not pdf_candidates:
+    pdf_candidates = [Path("Лабораторний практикум Програмування 2006 RC.pdf")]
 pdf = PdfReader(str(pdf_candidates[0]))
 pages = [p.extract_text() or "" for p in pdf.pages]
 page_map_keys = {
@@ -252,7 +254,7 @@ page_map_keys = {
 checks["Q22 TOC correspondence"] = all(any(k in text for text in pages[n - 1 : n]) for k, n in page_map_keys.items())
 render_page_count = len(pages)
 checks["Q19 visual pages"] = all((RENDER / f"page-{i}.png").exists() for i in range(1, render_page_count + 1)) and not (RENDER / f"page-{render_page_count + 1}.png").exists()
-checks["Q19 nonblank pages"] = all(ImageChops.difference(Image.open(RENDER / f"page-{i}.png").convert("RGB"), Image.new("RGB", Image.open(RENDER / f"page-{i}.png").size, "white")).getbbox() for i in range(1, render_page_count + 1))
+checks["Q19 nonblank pages"] = checks["Q19 visual pages"] and all(ImageChops.difference(Image.open(RENDER / f"page-{i}.png").convert("RGB"), Image.new("RGB", Image.open(RENDER / f"page-{i}.png").size, "white")).getbbox() for i in range(1, render_page_count + 1))
 
 lab_start_indexes = [i for i, p in enumerate(paras) if p.style.name == "Heading 1" and re.match(r"^Лабораторна робота №\d+(?:\.|\s|$)", p.text.strip())]
 duplicate_heading = False

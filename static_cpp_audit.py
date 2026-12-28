@@ -1,7 +1,7 @@
 from pathlib import Path
 import re
 
-files = list(Path('manual_book/labs').glob('*.qmd'))
+files = list(Path('labs').glob('*.qmd'))
 blocks = []
 for path in files:
     text = path.read_text(encoding='utf-8')

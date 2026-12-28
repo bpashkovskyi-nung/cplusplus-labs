@@ -14,9 +14,9 @@ from docx.enum.style import WD_STYLE_TYPE
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 root=Path('.'); out=os.environ.get('DOCX_OUT','cplusplus_practicum_manual_CSHARP_STYLE.docx')
-labs=[('manual_book/labs/01_first_program.qmd','Середовище та перша програма'),('manual_book/labs/02_variables_calculations.qmd','Змінні та лінійні обчислення'),('manual_book/labs/03_branching.qmd','Логіка та розгалуження'),('manual_book/labs/04_loops.qmd','Цикли'),('manual_book/labs/05_functions.qmd','Функції та декомпозиція'),('manual_book/labs/06_arrays_1d.qmd','Одновимірні масиви'),('manual_book/labs/07_arrays_2d.qmd','Двовимірні масиви'),('manual_book/labs/08_strings.qmd','Символи та рядки'),('manual_book/labs/09_references_pointers.qmd','Посилання, вказівники та базова динамічна пам’ять'),('manual_book/labs/10_text_files.qmd','Текстові файли')]
-apps=[('manual_book/appendices/a_environment.qmd','Додаток А. Встановлення та перевірка середовища розробки'),('manual_book/appendices/b_number_systems.qmd','Додаток Б. Системи числення')]
-sources=[('manual_book/technical_sources.qmd','Технічні джерела')]
+labs=[('labs/01_first_program.qmd','Середовище та перша програма'),('labs/02_variables_calculations.qmd','Змінні та лінійні обчислення'),('labs/03_branching.qmd','Логіка та розгалуження'),('labs/04_loops.qmd','Цикли'),('labs/05_functions.qmd','Функції та декомпозиція'),('labs/06_arrays_1d.qmd','Одновимірні масиви'),('labs/07_arrays_2d.qmd','Двовимірні масиви'),('labs/08_strings.qmd','Символи та рядки'),('labs/09_references_pointers.qmd','Посилання, вказівники та базова динамічна пам’ять'),('labs/10_text_files.qmd','Текстові файли')]
+apps=[('appendices/a_environment.qmd','Додаток А. Встановлення та перевірка середовища розробки'),('appendices/b_number_systems.qmd','Додаток Б. Системи числення')]
+sources=[('technical_sources.qmd','Технічні джерела')]
 doc=Document(); sec=doc.sections[0]; sec.different_first_page_header_footer=True
 sec.page_width=Mm(210); sec.page_height=Mm(297)
 settings=doc.settings._element; update=OxmlElement('w:updateFields'); update.set(qn('w:val'),'true'); settings.append(update)
@@ -476,7 +476,7 @@ def add_example_appendix():
  p=doc.add_heading('Додаток В. Приклад оформлення лабораторної роботи',1); apply_pending_page_break(p)
  doc.add_paragraph('Нижче наведено приклад звіту з редагованим текстом, кодом і таблицею. Він показує повне виконання лабораторної роботи №1.')
  page()
- source_doc=Document(r'D:\Downloads\Приклад ЛР3.docx')
+ source_doc=Document(root / 'assets' / 'example_report.docx')
  source_paragraphs={p._p:(idx,p) for idx,p in enumerate(source_doc.paragraphs)}
  source_tables={t._tbl:t for t in source_doc.tables}
  def add_real_example_body():
@@ -533,7 +533,7 @@ cover_paragraph('Рецензент:',14,True,align=WD_ALIGN_PARAGRAPH.LEFT,afte
 cover_paragraph('Шекета В.І.  доктор технічних наук, професор кафедри інженерії програмного забезпечення\nІвано-Франківського національного технічного університету нафти і газу',14,False,align=WD_ALIGN_PARAGRAPH.LEFT,after=12,line_spacing=1.0)
 cover_paragraph('Рекомендовано методичною радою університету\n(протокол № 6/1 від 20.06.2026 р.).',14,False,after=12,line_spacing=1.0)
 cover_paragraph('Пашковський Б.В.\nП 22. Програмування: лабораторний практикум. Івано-Франківськ: ІФНТУНГ, 2026. – 88 с.\nМВ 02070855- 20516 -2026',14,True,align=WD_ALIGN_PARAGRAPH.LEFT,after=12,line_spacing=1.0)
-cover_paragraph('Лабораторний практикум містить методичні вказівки до виконання лабораторних робіт та самостійної роботи з дисципліни «Програмування». Для студентів, які навчаються за освітньо-професійною програмою на здобуття ступеня бакалавра за спеціальністю 123 — Комп’ютерна інженерія.',14,False,align=WD_ALIGN_PARAGRAPH.JUSTIFY,after=8,line_spacing=1.0)
+cover_paragraph('Лабораторний практикум містить методичні вказівки до виконання лабораторних робіт та самостійної роботи з дисципліни «Програмування». Для студентів, які навчаються за освітньо-професійною програмою на здобуття ступеня бакалавра за спеціальністю F7 — Комп’ютерна інженерія та F3 — Комп’ютерні науки .',14,False,align=WD_ALIGN_PARAGRAPH.JUSTIFY,after=8,line_spacing=1.0)
 cover_paragraph('Опис середовищ програмування, приклади коду програм та частина контрольних запитань і завдань згенеровані за допомогою засобів штучного інтелекту, виправлені та верифіковані вручну.',14,False,align=WD_ALIGN_PARAGRAPH.JUSTIFY,after=8,line_spacing=1.0)
 cover_paragraph('УДК 004\n\nМВ 02070855- 20516 -2026\n\n© Пашковський Б.В.\n© ІФНТУНГ, 2026',14,True,align=WD_ALIGN_PARAGRAPH.LEFT,after=10,line_spacing=1.0)
 for left,right in [('Відповідальний за видання\nзавідувач кафедри\nкомп’ютерних систем і мереж','С. І. Мельничук'),('Член експертно-рецензійної\nкомісії університету','В. В. Бандура'),('Нормоконтролер','Л. Є. Артим'),('Головний бібліотекар НТБ','Т. С. Макар')]:
@@ -579,7 +579,8 @@ page(); guide_heading=doc.add_heading('Як працювати з посібни
 doc.add_paragraph('Для кожної лабораторної дотримуйтеся такої послідовності:')
 for i,x in enumerate(['Прочитайте тему й вступ;','Розберіть приклади та виконайте міні-вправи;','Визначте свій варіант;','Напишіть і скомпілюйте програму;','Оформіть файл програми .cpp і звіт у форматі DOCX або PDF;','Підготуйтеся пояснити рішення на захисті.'],1): doc.add_paragraph(f'{i}. {x}')
 add_front_heading('Звіт і назви файлів')
-doc.add_paragraph('Звіт має містити постановку, код як текст і висновок. Називайте файл програми так: LabNN_Surname_Name_Group_Variant.cpp, а файл звіту — LabNN_Surname_Name_Group_Variant.docx або LabNN_Surname_Name_Group_Variant.pdf. Тут NN — двозначний номер поточної лабораторної роботи: для лабораторної №1 використовуйте Lab01, для №2 — Lab02, …, для №10 — Lab10; Surname, Name, Group і Variant замініть власними даними.')
+doc.add_paragraph('Звіт має містити постановку, код як текст і висновок. Називайте файл програми так: LabNN_Surname_Name_Group_Variant.cpp, а файл звіту — LabNN_Surname_Name_Group_Variant.docx')
+doc.add_paragraph('або LabNN_Surname_Name_Group_Variant.pdf. Тут NN — двозначний номер поточної лабораторної роботи: для лабораторної №1 використовуйте Lab01, для №2 — Lab02, …, для №10 — Lab10; Surname, Name, Group і Variant замініть власними даними.')
 doc.add_paragraph('Приклади для варіанта 3 студентки Олени Петренко з групи КН-11: файл програми для лабораторної №1 — Lab01_Petrenko_Olena_KN-11_03.cpp; файл звіту — Lab01_Petrenko_Olena_KN-11_03.docx або Lab01_Petrenko_Olena_KN-11_03.pdf.')
 add_front_heading('Захист'); doc.add_paragraph('На захисті потрібно пояснити алгоритм і ключові конструкції, пройти фрагмент коду вручну, передбачити результат для нових даних і внести невелику зміну за завданням викладача.')
 add_front_heading('Критерії оцінювання'); doc.add_paragraph('Конкретні критерії та шкалу оцінювання визначає викладач відповідно до робочої програми дисципліни.')
