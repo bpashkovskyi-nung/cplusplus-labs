@@ -1,0 +1,18 @@
+---
+title: "Технічні джерела"
+lang: uk
+format: html
+---
+
+# Технічні джерела
+
+Цей короткий список потрібен для перевірки стандарту C++17, команд компіляції, інструкцій середовища та сучасної рамки керування ресурсами. Дата технічної звірки посібника: **25 серпня 2026 року**.
+
+1. **WG21, C++17 working draft N4659.** Матеріали комітету ISO C++ для редакції стандарту C++17: <https://wg21.link/n4659>.
+2. **GCC, C++ Standards Support.** Підтримка редакцій C++ і явний вибір режиму `-std=c++17`: <https://gcc.gnu.org/projects/cxx-status.html>.
+3. **Microsoft Learn, Compiling a Native C++ Program on the Command Line.** Developer Command Prompt, `cl`, `/W4` та `/EHsc`: <https://learn.microsoft.com/en-us/cpp/build/walkthrough-compiling-a-native-cpp-program-on-the-command-line?view=msvc-170>.
+4. **Apple Developer Documentation, Installing the Command Line Tools.** Встановлення Command Line Tools через `xcode-select --install`: <https://developer.apple.com/documentation/xcode/installing-the-command-line-tools>.
+5. **C++ Core Guidelines, R.11.** Пояснення, чому в прикладному коді не слід явно викликати `new` і `delete`: <https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#r11-avoid-calling-new-and-delete-explicitly>.
+6. **Debian Packages, build-essential.** Склад типового набору інструментів для Debian/Ubuntu-подібних систем: <https://packages.debian.org/stable/build-essential>.
+
+Посилання наведено для технічної перевірки, а не як обов’язковий список для читання перед лабораторною роботою. Якщо інтерфейс або назва пакета змінилися, користуйтеся актуальною інструкцією відповідного виробника toolchain.
